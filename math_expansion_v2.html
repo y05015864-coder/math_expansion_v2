@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>展開公式マスター ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pk:#FFB3C6; --pk-d:#FF8FAB;
+  --lv:#C9B8FF; --lv-d:#A98EFF;
+  --mt:#B5EAD7; --mt-d:#7ED8B9;
+  --yw:#FFEAA7; --yw-d:#FFB347;
+  --wh:#FFFDF9; --tx:#5A4A6A; --tx-s:#9A8AAA;
+  --sh:rgba(180,150,210,0.15);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'Noto Sans JP',sans-serif;
+  background:linear-gradient(135deg,#FFF0F5 0%,#F2EEFF 55%,#EDFFF7 100%);
+  color:var(--tx);
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center;
+  padding:10px 14px;
+  position:relative;
+}
+body::before{
+  content:''; position:fixed;
+  width:320px; height:320px; border-radius:50%;
+  background:radial-gradient(circle,rgba(255,179,198,.25),transparent 70%);
+  top:-100px; left:-100px; pointer-events:none; z-index:0;
+}
+body::after{
+  content:''; position:fixed;
+  width:280px; height:280px; border-radius:50%;
+  background:radial-gradient(circle,rgba(181,234,215,.25),transparent 70%);
+  bottom:-70px; right:-70px; pointer-events:none; z-index:0;
+}
+
+/* ── wrapper ── */
+.wrap{
+  width:100%; max-width:660px;
+  display:flex; flex-direction:column; gap:8px;
+  position:relative; z-index:1;
+}
+
+/* ── Top bar: title + level track on same line ── */
+.topbar{
+  display:flex; align-items:center;
+  justify-content:space-between; gap:12px;
+}
+.topbar h1{
+  font-family:'Fredoka One',cursive; font-size:1.4rem; white-space:nowrap;
+  background:linear-gradient(135deg,var(--pk-d),var(--lv-d));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+
+/* Level track — small */
+.lvtrack{display:flex;align-items:center;flex-shrink:0;}
+.lv-node{
+  width:34px; height:34px; border-radius:50%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-weight:900; line-height:1.1;
+  background:#EDE5FF; color:var(--tx-s);
+  border:2px solid #DDD5F5;
+  transition:all .3s cubic-bezier(.36,1.56,.64,1);
+  z-index:1;
+}
+.lv-node .nn{font-size:.68rem;}
+.lv-node .ns{font-size:.48rem;}
+.lv-node.active{
+  background:linear-gradient(135deg,var(--lv),var(--pk));
+  color:white; border-color:var(--lv-d);
+  box-shadow:0 3px 14px rgba(169,142,255,.4);
+  transform:scale(1.18);
+}
+.lv-node.done{background:var(--mt);color:#2A7A5A;border-color:var(--mt-d);}
+.lv-bar{width:24px;height:3px;border-radius:2px;background:#E0D8F5;transition:background .4s;}
+.lv-bar.done{background:var(--mt-d);}
+
+/* ── Formula toggle button row ── */
+.fref-row{position:relative;z-index:10;}
+.fref-btn{
+  background:var(--wh); border:2px solid #EDE5FF;
+  border-radius:50px; padding:5px 16px;
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:.75rem; font-weight:700; color:var(--lv-d);
+  cursor:pointer;
+  box-shadow:0 2px 10px var(--sh);
+  transition:background .18s,transform .15s;
+  display:flex;align-items:center;gap:5px;
+}
+.fref-btn:hover{background:#F0EAFF;transform:translateY(-1px);}
+
+/* ── Formula dropdown — absolute overlay ── */
+.fref-panel{
+  position:absolute;
+  top:calc(100% + 6px); left:0; right:0;
+  z-index:20;
+  display:grid; grid-template-columns:repeat(4,1fr); gap:6px;
+  max-height:0; overflow:hidden;
+  opacity:0; pointer-events:none;
+  transition:max-height .28s ease, opacity .22s ease;
+}
+.fref-panel.open{
+  max-height:120px; opacity:1; pointer-events:all;
+}
+.fcard{
+  background:var(--wh); border-radius:12px;
+  padding:7px 10px;
+  box-shadow:0 3px 14px var(--sh);
+  border-top:3px solid var(--lv);
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.fcard:nth-child(1){border-color:#FFCCD8;}
+.fcard:nth-child(2){border-color:#D8CCFF;}
+.fcard:nth-child(3){border-color:#AEECD8;}
+.fcard:nth-child(4){border-color:#FFD9A0;}
+.fcard.hi:nth-child(1){border-color:var(--pk-d);transform:translateY(-2px);box-shadow:0 5px 18px rgba(255,143,171,.28);}
+.fcard.hi:nth-child(2){border-color:var(--lv-d);transform:translateY(-2px);box-shadow:0 5px 18px rgba(169,142,255,.28);}
+.fcard.hi:nth-child(3){border-color:var(--mt-d);transform:translateY(-2px);box-shadow:0 5px 18px rgba(126,216,185,.28);}
+.fcard.hi:nth-child(4){border-color:var(--yw-d);transform:translateY(-2px);box-shadow:0 5px 18px rgba(255,179,71,.28);}
+.ftag{font-size:.57rem;font-weight:700;letter-spacing:.06em;color:var(--tx-s);margin-bottom:2px;}
+.fmath{font-size:.7rem;font-weight:700;color:var(--tx);line-height:1.55;}
+.fmath sup{font-size:.6em;}
+
+/* ── Quiz card ── */
+.main{width:100%;}
+.quiz-card{
+  background:var(--wh); border-radius:22px;
+  padding:14px 18px 13px;
+  box-shadow:0 6px 32px var(--sh);
+  position:relative; overflow:hidden;
+}
+.quiz-card::before{
+  content:''; position:absolute;
+  top:0;left:0;right:0;height:4px;
+}
+.lv1 .quiz-card::before{background:linear-gradient(90deg,var(--pk),var(--pk-d));}
+.lv2 .quiz-card::before{background:linear-gradient(90deg,var(--lv),var(--lv-d));}
+.lv3 .quiz-card::before{background:linear-gradient(90deg,var(--mt),var(--mt-d));}
+
+.card-top{
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:7px;
+}
+.lv-label{font-size:.63rem;font-weight:700;letter-spacing:.1em;color:var(--tx-s);text-transform:uppercase;}
+.card-right{display:flex;align-items:center;gap:8px;}
+.f-badge{font-size:.63rem;font-weight:700;padding:2px 10px;border-radius:50px;background:#EDE5FF;color:var(--lv-d);}
+.lv1 .f-badge{background:#FFE4EA;color:var(--pk-d);}
+.lv2 .f-badge{background:#EDE5FF;color:var(--lv-d);}
+.lv3 .f-badge{background:#D8F7EC;color:#2A9A6A;}
+.score-chip{font-size:.68rem;font-weight:900;color:var(--mt-d);}
+
+/* Progress dots */
+.prog-row{display:flex;gap:5px;margin-bottom:9px;}
+.prog-dot{flex:1;height:5px;border-radius:3px;background:#EDE5FF;transition:background .3s,transform .25s;}
+.lv1 .prog-dot.done{background:var(--pk-d);transform:scaleY(1.4);}
+.lv2 .prog-dot.done{background:var(--lv-d);transform:scaleY(1.4);}
+.lv3 .prog-dot.done{background:var(--mt-d);transform:scaleY(1.4);}
+.prog-dot.curr{background:#D0C5EE;}
+
+/* Question */
+.q-box{
+  background:linear-gradient(135deg,#FAF7FF,#F4FDF8);
+  border-radius:13px; padding:11px 10px;
+  text-align:center; margin-bottom:10px;
+  min-height:52px;
+  display:flex; align-items:center; justify-content:center;
+}
+.q-text{font-size:1.3rem;font-weight:900;color:var(--tx);line-height:1.4;letter-spacing:.02em;}
+.q-text sup{font-size:.6em;}
+
+/* Choices */
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px;}
+.cho{
+  background:#F7F3FF; border:2px solid #EDE5FF; border-radius:13px;
+  padding:9px 7px;
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:.8rem;font-weight:700;color:var(--tx);
+  cursor:pointer; transition:all .16s;
+  text-align:center;line-height:1.4;
+  min-height:46px;
+  display:flex;align-items:center;justify-content:center;
+}
+.cho sup{font-size:.6em;}
+.cho:hover:not(:disabled){background:var(--lv);border-color:var(--lv-d);transform:translateY(-2px);box-shadow:0 4px 12px rgba(169,142,255,.25);}
+.cho.correct{background:var(--mt);border-color:var(--mt-d);color:#1E6B4A;animation:cpop .4s cubic-bezier(.36,1.56,.64,1);}
+.cho.wrong{background:#FFE2EA;border-color:var(--pk-d);color:#C05070;animation:cshake .35s ease;}
+.cho:disabled{cursor:default;opacity:.7;}
+@keyframes cpop{50%{transform:scale(1.06);}}
+@keyframes cshake{20%{transform:translateX(-5px);}60%{transform:translateX(5px);}80%{transform:translateX(-3px);}}
+
+/* Feedback */
+.feedback{text-align:center;font-size:.75rem;font-weight:700;min-height:17px;margin-bottom:5px;transition:opacity .25s;}
+.feedback.ok{color:#3DBF8D;}
+.feedback.ng{color:#E06080;}
+.feedback.hidden{opacity:0;}
+
+/* Explain box */
+.explain{
+  background:linear-gradient(135deg,#F5F0FF,#F0FDF7);
+  border-left:3px solid var(--lv-d);
+  border-radius:0 10px 10px 0;
+  padding:7px 11px;
+  font-size:.72rem; line-height:1.6; color:var(--tx);
+  margin-bottom:8px;
+  max-height:80px; overflow:hidden;
+  opacity:1;
+  transition:max-height .3s ease, opacity .25s ease, margin .3s ease, padding .3s ease;
+}
+.explain.hidden{max-height:0;opacity:0;margin-bottom:0;padding-top:0;padding-bottom:0;}
+.explain .ex-label{font-weight:700;color:var(--lv-d);margin-right:4px;}
+
+/* Next button */
+.next-btn{
+  width:100%; border:none; border-radius:50px; color:white;
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:.9rem;font-weight:700;padding:10px 20px;cursor:pointer;
+  transition:transform .18s,box-shadow .18s,opacity .2s;
+}
+.lv1 .next-btn{background:linear-gradient(135deg,var(--pk-d),#E8608A);box-shadow:0 3px 12px rgba(255,143,171,.38);}
+.lv2 .next-btn{background:linear-gradient(135deg,var(--lv-d),#8A6EE0);box-shadow:0 3px 12px rgba(169,142,255,.38);}
+.lv3 .next-btn{background:linear-gradient(135deg,var(--mt-d),#5DD6B0);box-shadow:0 3px 12px rgba(126,216,185,.38);}
+.next-btn:hover{transform:translateY(-2px);}
+.next-btn:disabled{opacity:.3;cursor:default;transform:none;}
+
+/* ── Result Modal ── */
+.modal-bg{
+  position:fixed;inset:0;
+  background:rgba(235,228,255,.82);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;
+  z-index:100;opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.modal-bg.show{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--wh);border-radius:28px;
+  padding:30px 28px;text-align:center;
+  box-shadow:0 14px 56px rgba(169,142,255,.28);
+  width:90%;max-width:340px;
+  transform:scale(.88) translateY(22px);
+  transition:transform .42s cubic-bezier(.36,1.56,.64,1);
+}
+.modal-bg.show .modal{transform:scale(1) translateY(0);}
+.modal .m-emoji{font-size:2.8rem;display:block;margin-bottom:8px;}
+.modal h2{font-size:1.2rem;font-weight:900;margin-bottom:5px;}
+.modal .m-score{font-size:2rem;font-weight:900;color:var(--lv-d);line-height:1;}
+.modal .m-sub{font-size:.76rem;color:var(--tx-s);margin:7px 0 16px;line-height:1.6;}
+.m-btn{
+  width:100%;padding:11px;border:none;border-radius:50px;
+  font-family:'Noto Sans JP',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;
+  transition:transform .2s;
+}
+.m-btn.pass{background:linear-gradient(135deg,var(--mt-d),#5DD6B0);color:white;box-shadow:0 4px 12px rgba(126,216,185,.4);}
+.m-btn.fail{background:linear-gradient(135deg,var(--pk),var(--lv));color:var(--tx);box-shadow:0 4px 12px rgba(201,184,255,.4);}
+.m-btn:hover{transform:translateY(-2px);}
+
+/* ── Celebration ── */
+.cel-layer{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:200;}
+.cel-box{
+  background:var(--wh);border-radius:24px;
+  padding:20px 44px;text-align:center;
+  box-shadow:0 12px 50px rgba(169,142,255,.3);
+  transform:scale(0);opacity:0;
+  transition:transform .34s cubic-bezier(.36,1.56,.64,1),opacity .24s;
+}
+.cel-box.show{transform:scale(1);opacity:1;}
+.cel-em{font-size:2.4rem;display:block;margin-bottom:4px;animation:cbounce .5s ease infinite alternate;}
+.cel-t{
+  font-size:1.05rem;font-weight:900;
+  background:linear-gradient(135deg,var(--pk-d),var(--lv-d));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.cel-s{font-size:.67rem;color:var(--tx-s);margin-top:2px;}
+@keyframes cbounce{to{transform:translateY(-9px) rotate(9deg);}}
+
+/* Confetti */
+.cfi{position:fixed;pointer-events:none;z-index:201;animation:cfall linear forwards;}
+@keyframes cfall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <h1>✨ 展開公式マスター</h1>
+    <div class="lvtrack">
+      <div class="lv-node" id="lv-1">
+        <span class="nn">Lv.1</span>
+        <span class="ns">数字</span>
+      </div>
+      <div class="lv-bar" id="bar-12"></div>
+      <div class="lv-node" id="lv-2">
+        <span class="nn">Lv.2</span>
+        <span class="ns">単項a</span>
+      </div>
+      <div class="lv-bar" id="bar-23"></div>
+      <div class="lv-node" id="lv-3">
+        <span class="nn">Lv.3</span>
+        <span class="ns">単項ab</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formula toggle button + dropdown -->
+  <div class="fref-row">
+    <button class="fref-btn" id="fref-btn" onclick="toggleFref()">
+      <span id="fref-arrow">▾</span> 📖 公式を見る
+    </button>
+    <div class="fref-panel" id="fref-panel">
+      <div class="fcard" id="fc1">
+        <div class="ftag">公式①</div>
+        <div class="fmath">(a+b)<sup>2</sup><br>= a<sup>2</sup>+2ab+b<sup>2</sup></div>
+      </div>
+      <div class="fcard" id="fc2">
+        <div class="ftag">公式②</div>
+        <div class="fmath">(a−b)<sup>2</sup><br>= a<sup>2</sup>−2ab+b<sup>2</sup></div>
+      </div>
+      <div class="fcard" id="fc3">
+        <div class="ftag">公式③</div>
+        <div class="fmath">(a+b)(a−b)<br>= a<sup>2</sup>−b<sup>2</sup></div>
+      </div>
+      <div class="fcard" id="fc4">
+        <div class="ftag">公式④</div>
+        <div class="fmath">(x+a)(x+b)<br>= x<sup>2</sup>+(a+b)x+ab</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="main lv1" id="main">
+    <div class="quiz-card">
+      <div class="card-top">
+        <span class="lv-label" id="lv-label">Level 1 — 数字のみ</span>
+        <div class="card-right">
+          <span class="score-chip" id="score-chip">0 / 5</span>
+          <span class="f-badge" id="f-badge">公式①</span>
+        </div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-dot curr" id="pd0"></div>
+        <div class="prog-dot" id="pd1"></div>
+        <div class="prog-dot" id="pd2"></div>
+        <div class="prog-dot" id="pd3"></div>
+        <div class="prog-dot" id="pd4"></div>
+      </div>
+      <div class="q-box">
+        <div class="q-text" id="q-text">読み込み中...</div>
+      </div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback hidden" id="feedback"></div>
+      <div class="explain hidden" id="explain"><span class="ex-label">💡 解説</span><span id="explain-text"></span></div>
+      <button class="next-btn" id="next-btn" disabled onclick="onNext()">つぎへ ➜</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Result modal -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <span class="m-emoji" id="m-emoji">🎊</span>
+    <h2 id="m-title"></h2>
+    <div class="m-score" id="m-score"></div>
+    <div class="m-sub" id="m-sub"></div>
+    <button class="m-btn" id="m-btn" onclick="onModalBtn()"></button>
+  </div>
+</div>
+
+<!-- Celebration -->
+<div class="cel-layer">
+  <div class="cel-box" id="cel-box">
+    <span class="cel-em" id="cel-em">🌟</span>
+    <div class="cel-t" id="cel-t">すごい！！</div>
+    <div class="cel-s" id="cel-s">完璧な答えです✨</div>
+  </div>
+</div>
+
+<script>
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=ri(0,i);[r[i],r[j]]=[r[j],r[i]];}return r;}
+function poly(terms){
+  let h='';
+  for(const{c,v}of terms){
+    if(c===0)continue;
+    const a=Math.abs(c),cs=(v!==''&&a===1)?'':String(a);
+    h===''?(h=(c<0?'−':'')+cs+v):(h+=(c>0?' + ':' − ')+cs+v);
+  }
+  return h||'0';
+}
+const X2='x<sup>2</sup>',X='x',Y2='y<sup>2</sup>',Y='y',XY='xy';
+
+/* LEVEL 1 */
+function L1T0(){const b=ri(2,9);return{q:`(x + ${b})<sup>2</sup>`,ans:poly([{c:1,v:X2},{c:2*b,v:X},{c:b*b,v:''}]),wrongs:[poly([{c:1,v:X2},{c:b,v:X},{c:b*b,v:''}]),poly([{c:1,v:X2},{c:2*b,v:X},{c:b,v:''}]),poly([{c:1,v:X2},{c:b*b,v:''}])],flabel:'公式①',fid:'fc1',explain:`公式①(a+b)²=a²+2ab+b²で a=x, b=${b}。xの係数は 2×x×${b}=${2*b}、最後の項は ${b}²=${b*b}。`};}
+function L1T1(){const b=ri(2,9);return{q:`(x − ${b})<sup>2</sup>`,ans:poly([{c:1,v:X2},{c:-2*b,v:X},{c:b*b,v:''}]),wrongs:[poly([{c:1,v:X2},{c:2*b,v:X},{c:b*b,v:''}]),poly([{c:1,v:X2},{c:-b,v:X},{c:b*b,v:''}]),poly([{c:1,v:X2},{c:-2*b,v:X},{c:-b*b,v:''}])],flabel:'公式②',fid:'fc2',explain:`公式②(a−b)²=a²−2ab+b²で a=x, b=${b}。xの係数は −2×${b}=−${2*b}、最後の項は +${b}²=+${b*b}（符号に注意！）`};}
+function L1T2(){const b=ri(2,9);return{q:`(x + ${b})(x − ${b})`,ans:poly([{c:1,v:X2},{c:-b*b,v:''}]),wrongs:[poly([{c:1,v:X2},{c:b*b,v:''}]),poly([{c:1,v:X2},{c:-2*b,v:X},{c:-b*b,v:''}]),poly([{c:1,v:X2},{c:-b,v:''}])],flabel:'公式③',fid:'fc3',explain:`公式③(a+b)(a−b)=a²−b²で a=x, b=${b}。xの係数は 0（打ち消される）、最後の項は −${b}²=−${b*b}。`};}
+function L1T3(){let a=ri(2,7),b;do{b=ri(2,7);}while(b===a);return{q:`(x + ${a})(x + ${b})`,ans:poly([{c:1,v:X2},{c:a+b,v:X},{c:a*b,v:''}]),wrongs:[poly([{c:1,v:X2},{c:a*b,v:X},{c:a+b,v:''}]),poly([{c:1,v:X2},{c:a+b,v:X},{c:a+b,v:''}]),poly([{c:1,v:X2},{c:a,v:X},{c:b,v:''}])],flabel:'公式④',fid:'fc4',explain:`公式④で a=${a}, b=${b}。xの係数は a+b=${a}+${b}=${a+b}、最後の項は a×b=${a}×${b}=${a*b}。`};}
+function L1T4(){let a=ri(2,6),b;do{b=ri(2,6);}while(b===a);return{q:`(x − ${a})(x − ${b})`,ans:poly([{c:1,v:X2},{c:-(a+b),v:X},{c:a*b,v:''}]),wrongs:[poly([{c:1,v:X2},{c:a+b,v:X},{c:a*b,v:''}]),poly([{c:1,v:X2},{c:-(a+b),v:X},{c:-a*b,v:''}]),poly([{c:1,v:X2},{c:-a*b,v:X},{c:a+b,v:''}])],flabel:'公式④',fid:'fc4',explain:`公式④で a=−${a}, b=−${b}。xの係数は (−${a})+(−${b})=−${a+b}、最後の項は (−${a})×(−${b})=+${a*b}。`};}
+/* LEVEL 2 */
+function L2T0(){const m=ri(2,4),n=ri(2,7);return{q:`(${m}x + ${n})<sup>2</sup>`,ans:poly([{c:m*m,v:X2},{c:2*m*n,v:X},{c:n*n,v:''}]),wrongs:[poly([{c:m,v:X2},{c:2*m*n,v:X},{c:n*n,v:''}]),poly([{c:m*m,v:X2},{c:m*n,v:X},{c:n*n,v:''}]),poly([{c:m*m,v:X2},{c:2*m*n,v:X},{c:n,v:''}])],flabel:'公式①',fid:'fc1',explain:`公式①で a=${m}x, b=${n}。x²の係数は ${m}²=${m*m}、xの係数は 2×${m}×${n}=${2*m*n}、最後の項は ${n}²=${n*n}。`};}
+function L2T1(){const m=ri(2,4),n=ri(2,7);return{q:`(${m}x − ${n})<sup>2</sup>`,ans:poly([{c:m*m,v:X2},{c:-2*m*n,v:X},{c:n*n,v:''}]),wrongs:[poly([{c:m*m,v:X2},{c:2*m*n,v:X},{c:n*n,v:''}]),poly([{c:m*m,v:X2},{c:-m*n,v:X},{c:n*n,v:''}]),poly([{c:m*m,v:X2},{c:-2*m*n,v:X},{c:-n*n,v:''}])],flabel:'公式②',fid:'fc2',explain:`公式②で a=${m}x, b=${n}。x²の係数は ${m*m}、xの係数は −2×${m}×${n}=−${2*m*n}、最後の項は +${n}²=+${n*n}（符号に注意！）`};}
+function L2T2(){const m=ri(2,4),n=ri(2,7);return{q:`(${m}x + ${n})(${m}x − ${n})`,ans:poly([{c:m*m,v:X2},{c:-n*n,v:''}]),wrongs:[poly([{c:m*m,v:X2},{c:n*n,v:''}]),poly([{c:m,v:X2},{c:-n*n,v:''}]),poly([{c:m*m,v:X2},{c:-n,v:''}])],flabel:'公式③',fid:'fc3',explain:`公式③で a=${m}x, b=${n}。xの係数は 0（打ち消される）、最後の項は −${n}²=−${n*n}。x²の係数は ${m}²=${m*m}。`};}
+function L2T3(){const a=ri(4,9),b=ri(2,a-1);return{q:`(x + ${a})(x − ${b})`,ans:poly([{c:1,v:X2},{c:a-b,v:X},{c:-a*b,v:''}]),wrongs:[poly([{c:1,v:X2},{c:a+b,v:X},{c:-a*b,v:''}]),poly([{c:1,v:X2},{c:a-b,v:X},{c:a*b,v:''}]),poly([{c:1,v:X2},{c:-(a-b),v:X},{c:-a*b,v:''}])],flabel:'公式④',fid:'fc4',explain:`公式④で a=+${a}, b=−${b}。xの係数は ${a}+(−${b})=${a-b}、最後の項は ${a}×(−${b})=−${a*b}。`};}
+function L2T4(){const m=ri(2,3);let a=ri(2,5),b;do{b=ri(2,5);}while(b===a);return{q:`(${m}x + ${a})(${m}x + ${b})`,ans:poly([{c:m*m,v:X2},{c:m*(a+b),v:X},{c:a*b,v:''}]),wrongs:[poly([{c:m*m,v:X2},{c:a+b,v:X},{c:a*b,v:''}]),poly([{c:m*m,v:X2},{c:m*(a+b),v:X},{c:m*a*b,v:''}]),poly([{c:m,v:X2},{c:m*(a+b),v:X},{c:a*b,v:''}])],flabel:'公式④',fid:'fc4',explain:`x²の係数は ${m}²=${m*m}、xの係数は ${m}×(${a}+${b})=${m*(a+b)}、最後の項は ${a}×${b}=${a*b}。`};}
+/* LEVEL 3 */
+function L3T0(){const m=ri(2,4),n=ri(2,4);return{q:`(${m}x + ${n}y)<sup>2</sup>`,ans:poly([{c:m*m,v:X2},{c:2*m*n,v:XY},{c:n*n,v:Y2}]),wrongs:[poly([{c:m*m,v:X2},{c:m*n,v:XY},{c:n*n,v:Y2}]),poly([{c:m,v:X2},{c:2*m*n,v:XY},{c:n,v:Y2}]),poly([{c:m*m,v:X2},{c:2*m*n,v:XY},{c:n,v:Y2}])],flabel:'公式①',fid:'fc1',explain:`公式①で a=${m}x, b=${n}y。x²の係数は ${m*m}、xyの係数は 2×${m}×${n}=${2*m*n}、最後の項は ${n}²y²=${n*n}y²。`};}
+function L3T1(){const m=ri(2,4),n=ri(2,4);return{q:`(${m}x − ${n}y)<sup>2</sup>`,ans:poly([{c:m*m,v:X2},{c:-2*m*n,v:XY},{c:n*n,v:Y2}]),wrongs:[poly([{c:m*m,v:X2},{c:2*m*n,v:XY},{c:n*n,v:Y2}]),poly([{c:m*m,v:X2},{c:-m*n,v:XY},{c:n*n,v:Y2}]),poly([{c:m*m,v:X2},{c:-2*m*n,v:XY},{c:-n*n,v:Y2}])],flabel:'公式②',fid:'fc2',explain:`公式②で a=${m}x, b=${n}y。xyの係数は −2×${m}×${n}=−${2*m*n}（マイナス！）、最後の項は +${n}²y²=+${n*n}y²。`};}
+function L3T2(){const m=ri(2,4),n=ri(2,4);return{q:`(${m}x + ${n}y)(${m}x − ${n}y)`,ans:poly([{c:m*m,v:X2},{c:-n*n,v:Y2}]),wrongs:[poly([{c:m*m,v:X2},{c:n*n,v:Y2}]),poly([{c:m,v:X2},{c:-n,v:Y2}]),poly([{c:m*m,v:X2},{c:-2*m*n,v:XY},{c:-n*n,v:Y2}])],flabel:'公式③',fid:'fc3',explain:`公式③で a=${m}x, b=${n}y。xyの係数は 0（打ち消される）、最後の項は −${n}²y²=−${n*n}y²。x²の係数は ${m*m}。`};}
+function L3T3(){let a=ri(2,5),b;do{b=ri(2,5);}while(b===a);return{q:`(x + ${a}y)(x + ${b}y)`,ans:poly([{c:1,v:X2},{c:a+b,v:XY},{c:a*b,v:Y2}]),wrongs:[poly([{c:1,v:X2},{c:a*b,v:XY},{c:a+b,v:Y2}]),poly([{c:1,v:X2},{c:a+b,v:XY},{c:a*b,v:''}]),poly([{c:1,v:X2},{c:a+b,v:Y},{c:a*b,v:Y2}])],flabel:'公式④',fid:'fc4',explain:`公式④で a=${a}y, b=${b}y。xyの係数は ${a}+${b}=${a+b}、最後の項は ${a}×${b}y²=${a*b}y²。`};}
+function L3T4(){const a=ri(3,6),b=ri(1,a-1);return{q:`(x + ${a}y)(x − ${b}y)`,ans:poly([{c:1,v:X2},{c:a-b,v:XY},{c:-a*b,v:Y2}]),wrongs:[poly([{c:1,v:X2},{c:a+b,v:XY},{c:-a*b,v:Y2}]),poly([{c:1,v:X2},{c:a-b,v:XY},{c:a*b,v:Y2}]),poly([{c:1,v:X2},{c:-(a-b),v:XY},{c:-a*b,v:Y2}])],flabel:'公式④',fid:'fc4',explain:`公式④で a=+${a}y, b=−${b}y。xyの係数は ${a}+(−${b})=${a-b}、最後の項は ${a}×(−${b})y²=−${a*b}y²。`};}
+
+const GENERATORS={1:[L1T0,L1T1,L1T2,L1T3,L1T4],2:[L2T0,L2T1,L2T2,L2T3,L2T4],3:[L3T0,L3T1,L3T2,L3T3,L3T4]};
+function generateQuestions(level){
+  return shuffle([...GENERATORS[level]]).map(gen=>{
+    const q=gen();
+    const seen=new Set([q.ans]);
+    q.wrongs=q.wrongs.filter(w=>{if(seen.has(w))return false;seen.add(w);return true;});
+    while(q.wrongs.length<3)q.wrongs.push('(補完)'+q.wrongs.length);
+    return q;
+  });
+}
+
+const G={level:1,questions:[],qi:0,correct:0,answered:false,modalCb:null};
+const LV_NAMES={1:'Level 1 — 数字のみ',2:'Level 2 — 単項式 (a)',3:'Level 3 — 単項式 (a, b)'};
+
+function startLevel(lv){
+  G.level=lv;G.qi=0;G.correct=0;G.answered=false;
+  G.questions=generateQuestions(lv);
+  document.getElementById('main').className=`main lv${lv}`;
+  updateTrack();renderQ();
+}
+function updateTrack(){
+  const l=G.level;
+  for(let i=1;i<=3;i++){
+    document.getElementById('lv-'+i).className='lv-node'+(i<l?' done':i===l?' active':'');
+  }
+  document.getElementById('bar-12').className='lv-bar'+(l>1?' done':'');
+  document.getElementById('bar-23').className='lv-bar'+(l>2?' done':'');
+}
+function highlightFormula(fid){
+  ['fc1','fc2','fc3','fc4'].forEach(id=>document.getElementById(id).classList.toggle('hi',id===fid));
+}
+function renderQ(){
+  G.answered=false;
+  const q=G.questions[G.qi];
+  document.getElementById('lv-label').textContent=LV_NAMES[G.level];
+  document.getElementById('f-badge').textContent=q.flabel;
+  document.getElementById('score-chip').textContent=`${G.correct} / 5`;
+  highlightFormula(q.fid);
+  for(let i=0;i<5;i++){
+    document.getElementById('pd'+i).className='prog-dot'+(i<G.qi?' done':i===G.qi?' curr':'');
+  }
+  document.getElementById('q-text').innerHTML=q.q+' を展開すると？';
+  const opts=shuffle([q.ans,...q.wrongs]);
+  const box=document.getElementById('choices');
+  box.innerHTML='';
+  opts.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='cho';b.innerHTML=o;
+    b.onclick=()=>selectAnswer(b,o);
+    box.appendChild(b);
+  });
+  setFB('','');
+  document.getElementById('explain').classList.add('hidden');
+  const nb=document.getElementById('next-btn');
+  nb.disabled=true;
+  nb.textContent=G.qi===4?'結果を見る ✨':'つぎへ ➜';
+}
+function selectAnswer(btn,selected){
+  if(G.answered)return;
+  G.answered=true;
+  const q=G.questions[G.qi];
+  document.querySelectorAll('.cho').forEach(b=>b.disabled=true);
+  if(selected===q.ans){
+    btn.classList.add('correct');
+    G.correct++;
+    document.getElementById('score-chip').textContent=`${G.correct} / 5`;
+    setFB('✅ 正解！ '+q.flabel+' を使いました','ok');
+    celebrate();confetti();
+  } else {
+    btn.classList.add('wrong');
+    setFB('❌ 惜しい！ 正解は緑のボタンです','ng');
+    document.querySelectorAll('.cho').forEach(b=>{if(b.innerHTML===q.ans)b.classList.add('correct');});
+  }
+  // 解説を表示
+  const exEl=document.getElementById('explain');
+  document.getElementById('explain-text').textContent=q.explain||'';
+  exEl.classList.remove('hidden');
+  document.getElementById('next-btn').disabled=false;
+}
+function onNext(){G.qi++;if(G.qi>=5)showResult();else renderQ();}
+function setFB(msg,cls){
+  const el=document.getElementById('feedback');
+  el.className='feedback'+(msg?' '+cls:' hidden');
+  el.textContent=msg;
+}
+function showResult(){
+  const c=G.correct,passed=c>=4,isLast=G.level===3;
+  document.getElementById('m-emoji').textContent=passed?(isLast?'🏆':'🎊'):'📚';
+  document.getElementById('m-title').textContent=passed?(isLast?'全レベル制覇！':'レベルクリア！'):'もう少し！';
+  document.getElementById('m-score').textContent=`${c} / 5 問正解`;
+  document.getElementById('m-sub').textContent=passed
+    ?(isLast?'すべての公式をマスターしました🌟おめでとう！':'4問以上正解！次のレベルへ進もう✨')
+    :'4問以上で次のレベルへ。もう一度チャレンジしよう！💪';
+  const btn=document.getElementById('m-btn');
+  if(passed&&isLast){
+    btn.textContent='🔄 最初からチャレンジ';btn.className='m-btn pass';
+    G.modalCb=()=>{hideModal();startLevel(1);};confetti();confetti();
+  } else if(passed){
+    btn.textContent=`Level ${G.level+1} へ進む ➜`;btn.className='m-btn pass';
+    G.modalCb=()=>{hideModal();startLevel(G.level+1);};
+    if(c===5){confetti();confetti();}
+  } else {
+    btn.textContent='もう一度チャレンジ 🔄';btn.className='m-btn fail';
+    G.modalCb=()=>{hideModal();startLevel(G.level);};
+  }
+  document.getElementById('modal-bg').classList.add('show');
+}
+function onModalBtn(){if(G.modalCb)G.modalCb();}
+function hideModal(){document.getElementById('modal-bg').classList.remove('show');}
+
+const PRAISES=[{e:'🌟',t:'さすが！！',s:'完璧な答えです✨'},{e:'🎉',t:'やったね！',s:'その調子！'},{e:'💫',t:'すごい！！',s:'正解です🎊'},{e:'🌈',t:'天才！！',s:'どんどん進もう！'},{e:'🎀',t:'かんぺき！',s:'すばらしい✨'},{e:'⭐',t:'正解！！',s:'よくできました🌸'},{e:'🦋',t:'ばっちり！',s:'きれいに解けたね✨'}];
+const CC=['#FFB3C6','#C9B8FF','#B5EAD7','#FFEAA7','#AEE6FF','#FFCBA4','#FF8FAB','#A8F0D8'];
+
+function celebrate(){
+  const p=PRAISES[ri(0,PRAISES.length-1)];
+  document.getElementById('cel-em').textContent=p.e;
+  document.getElementById('cel-t').textContent=p.t;
+  document.getElementById('cel-s').textContent=p.s;
+  const b=document.getElementById('cel-box');
+  b.classList.add('show');
+  setTimeout(()=>b.classList.remove('show'),1600);
+}
+function confetti(){
+  for(let i=0;i<26;i++){
+    const el=document.createElement('div');
+    el.className='cfi';
+    el.style.cssText=`left:${Math.random()*100}vw;top:-16px;background:${CC[ri(0,CC.length-1)]};width:${6+Math.random()*8}px;height:${9+Math.random()*11}px;border-radius:${Math.random()>.5?'50%':'3px'};animation-duration:${(1+Math.random()*1.2).toFixed(2)}s;animation-delay:${(Math.random()*.4).toFixed(2)}s;`;
+    document.body.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  }
+}
+
+let fOpen=false;
+function toggleFref(){
+  fOpen=!fOpen;
+  document.getElementById('fref-panel').classList.toggle('open',fOpen);
+  document.getElementById('fref-btn').innerHTML=
+    `<span>${fOpen?'▴':'▾'}</span> 📖 ${fOpen?'公式を閉じる':'公式を見る'}`;
+}
+
+startLevel(1);
+</script>
+</body>
+</html>
